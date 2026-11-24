@@ -12,7 +12,7 @@ type ScheduleDay = 'day1' | 'day2' | 'day3';
 const scheduleByDay: Record<ScheduleDay, ScheduleItem[]> = {
   day1: [
     { category: 'Business Matching', title: 'Business Matching (Amanda Group)' },
-    { category: 'Industry Experience', title: 'Industry Experience (Queen Craft, Studio AKS, Sepatu Custom, Makiik.kin, KEMILAU)' },
+    { category: 'Industry Experience', title: 'Industry Experience (Queen Craft, Studio AKS, Sepatu Custom, Maniik.Kin, KEMILAU)' },
     { category: 'Registrasi Lomba', title: 'Registrasi Lomba Video' },
     { category: 'Opening Ceremony', title: 'Opening Ceremony' },
     { category: 'Seminar', title: 'Seminar (Sosialisasi Barang dalam Keadaan Terbungkus)' },
