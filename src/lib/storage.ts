@@ -43,6 +43,9 @@ export function getSafeStorageContentType(fileOrType: string | { name?: string; 
   if (ext === 'webp' || type === 'image/webp') return 'image/webp';
   if (ext === 'pdf' || type === 'application/pdf') return 'application/pdf';
   if (ext === 'zip' || type === 'application/zip' || type === 'application/x-zip-compressed') return 'application/zip';
+  if (ext === 'doc' || type === 'application/msword') return 'application/msword';
+  if (ext === 'docx' || type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (ext === 'rar' || type === 'application/vnd.rar' || type === 'application/x-rar-compressed') return 'application/vnd.rar';
   return 'application/octet-stream';
 }
 
@@ -57,7 +60,7 @@ export async function uploadRegistrationFileToSupabase(
   bucketName = DEFAULT_STORAGE_BUCKET
 ): Promise<{ path: string | null; error: Error | null }> {
   try {
-    const safeContentType = getSafeStorageContentType(contentType || objectPath);
+    const safeContentType = getSafeStorageContentType({ name: objectPath, type: contentType });
     let { data, error } = await supabase.storage
       .from(bucketName)
       .upload(objectPath, fileBody, {
