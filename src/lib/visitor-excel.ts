@@ -8,7 +8,7 @@ export async function exportVisitorWorkbook(supabase: SupabaseClient, exportedAt
   let cursor: VisitorFormSubmission | undefined;
   for (;;) {
     let query = supabase.from('visitor_form_submissions')
-      .select('id,visitor_type,full_name,brand_name,product_name,consultation_topic,domicile,age,whatsapp_url,catalog_url,created_at')
+      .select('id,visitor_type,full_name,brand_name,product_name,consultation_topic,domicile,age,created_at')
       .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(500);
     // A cursor avoids duplicate or skipped rows when new visitors submit during export.
     if (cursor) query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`);
@@ -27,13 +27,12 @@ export async function exportVisitorWorkbook(supabase: SupabaseClient, exportedAt
     const color = type === 'booth' ? 'FF166534' : 'FF1D4ED8';
     const records = visitors.filter(row => row.visitor_type === type);
     const headers = type === 'booth'
-      ? ['No.', 'Nama', 'Nama Brand Usaha', 'Produk Usaha', 'Konsultasi tentang', 'Link PO WhatsApp', 'Link E-Katalog', 'Waktu Pengisian (WIB)']
-      : ['No.', 'Nama', 'Domisili', 'Umur (tahun)', 'Link PO WhatsApp', 'Link E-Katalog', 'Waktu Pengisian (WIB)'];
-    const widths = type === 'booth' ? [7, 30, 30, 46, 30, 40, 40, 27] : [7, 30, 46, 15, 40, 40, 27];
+      ? ['No.', 'Nama', 'Nama Brand Usaha', 'Produk Usaha', 'Konsultasi tentang', 'Waktu Pengisian (WIB)']
+      : ['No.', 'Nama', 'Domisili', 'Umur (tahun)', 'Waktu Pengisian (WIB)'];
+    const widths = type === 'booth' ? [7, 30, 30, 46, 30, 27] : [7, 30, 46, 15, 27];
     const rows = records.map((row, index) => [
       index + 1, row.full_name,
       ...(type === 'booth' ? [row.brand_name, row.product_name, row.consultation_topic] : [row.domicile, row.age]),
-      row.whatsapp_url, row.catalog_url,
       // Excel dates have no timezone; store the Jakarta wall-clock value explicitly.
       new Date(Date.parse(row.created_at) + 7 * 60 * 60 * 1000),
     ]);
@@ -72,13 +71,6 @@ export async function exportVisitorWorkbook(supabase: SupabaseClient, exportedAt
       row.getCell(1).numFmt = '0';
       if (type === 'umum') row.getCell(4).numFmt = '0';
       row.getCell(headers.length).numFmt = 'dd/mm/yyyy hh:mm:ss "WIB"';
-      for (const column of [headers.length - 2, headers.length - 1]) {
-        const value = row.getCell(column).value;
-        if (typeof value === 'string' && /^https?:\/\//i.test(value)) {
-          row.getCell(column).value = { text: value, hyperlink: value };
-          row.getCell(column).font = { name: 'Calibri', size: 11, color: { argb: 'FF1D4ED8' }, underline: true };
-        }
-      }
     });
     sheet.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:4' };
     sheet.headerFooter.oddFooter = '&LPRIDE Industri 2026&RHalaman &P dari &N';

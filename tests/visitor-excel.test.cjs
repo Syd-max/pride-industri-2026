@@ -77,7 +77,9 @@ test('exports every page once, preserves fields, Excel types and WIB across midn
     const sheet = workbook.getWorksheet(name);
     const expected = fixture.filter(row => row.visitor_type === type);
     assert.equal(sheet.rowCount, expected.length + 4);
-    assert.equal(sheet.autoFilter, `A4:${type === 'booth' ? 'H' : 'G'}${expected.length + 4}`);
+    assert.equal(sheet.autoFilter, `A4:${type === 'booth' ? 'F' : 'E'}${expected.length + 4}`);
+    assert.equal(sheet.columnCount, type === 'booth' ? 6 : 5);
+    assert(!sheet.getRow(4).values.some(value => /Link PO|Katalog/.test(String(value))));
     assert.equal(sheet.views[0].ySplit, 4);
     assert.equal(sheet.getRow(4).font.bold, true);
     assert(sheet.getCell('A2').text.includes(`Total: ${expected.length} visitor`));
@@ -88,17 +90,15 @@ test('exports every page once, preserves fields, Excel types and WIB across midn
   const booth = workbook.getWorksheet('Visitor Booth');
   assert.equal(booth.getCell('D5').value, fixture[1203].product_name);
   assert(booth.getRow(5).height > 30);
-  assert.equal(booth.getCell('F5').value, null);
+  assert(booth.getCell('F5').value instanceof Date);
   const umum = workbook.getWorksheet('Visitor Umum');
   const last = umum.rowCount;
   assert.equal(umum.getCell(last, 2).value, '=1+1');
   assert.equal(umum.getCell(last, 2).type, ExcelJS.ValueType.String);
   assert.equal(umum.getCell(last, 2).formula, undefined);
   assert.equal(umum.getCell(last, 4).value, 0);
-  assert.equal(umum.getCell(last, 5).hyperlink, fixture[0].whatsapp_url);
-  assert.equal(umum.getCell(last, 6).hyperlink, fixture[0].catalog_url);
-  assert.equal(umum.getCell(last, 7).value.toISOString(), '2026-11-28T00:30:01.000Z');
-  assert(umum.getCell(last, 7).numFmt.includes('WIB'));
+  assert.equal(umum.getCell(last, 5).value.toISOString(), '2026-11-28T00:30:01.000Z');
+  assert(umum.getCell(last, 5).numFmt.includes('WIB'));
   assert(names.includes('00123'));
 });
 
