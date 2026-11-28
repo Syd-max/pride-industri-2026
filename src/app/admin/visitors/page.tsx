@@ -10,6 +10,8 @@ export default function AdminVisitorsPage() {
   const [query, setQuery] = useState<{ type: VisitorFormType; page: number }>({ type: 'booth', page: 0 });
   const [listing, setListing] = useState<{ data: VisitorFormSubmission[]; count: number } | null>(null);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [selected, setSelected] = useState<VisitorFormSubmission | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -49,6 +51,31 @@ export default function AdminVisitorsPage() {
     setQuery({ type, page });
   }
 
+  async function exportExcel() {
+    if (exporting) return;
+    setExporting(true);
+    setExportError('');
+    try {
+      const response = await fetch('/api/admin/visitor-forms?export=xlsx', { cache: 'no-store' });
+      if (!response.ok || !response.headers.get('Content-Type')?.includes('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error || 'Ekspor Excel gagal. Coba lagi.');
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'PRIDE_2026_Data_Visitor.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : 'Ekspor Excel gagal. Coba lagi.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   function closeDetails() {
     if (deleting) return;
     dialog.current?.close();
@@ -80,7 +107,14 @@ export default function AdminVisitorsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-12">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Data Visitor</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Data Visitor</h1>
+        <button type="button" className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-default disabled:opacity-50" disabled={exporting} aria-busy={exporting} title="Unduh seluruh data Visitor Booth dan Visitor Umum" onClick={() => void exportExcel()}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg>
+          {exporting ? 'Mengekspor…' : 'Ekspor Excel'}
+        </button>
+      </div>
+      {exportError && <p role="alert" className="text-sm text-rose-700">{exportError}</p>}
       <div role="tablist" aria-label="Jenis form visitor" className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-neutral-200 bg-neutral-100 p-1">
         {(['booth', 'umum'] as const).map(type => (
           <button key={type} id={'visitor-tab-' + type} type="button" role="tab" aria-selected={query.type === type} aria-controls="visitor-data-panel" className={'min-h-11 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium ' + (query.type === type ? 'bg-white text-blue-800 shadow-2xs' : 'text-neutral-600 hover:bg-white/60')} onClick={() => navigate(type)}>
@@ -144,7 +178,7 @@ export default function AdminVisitorsPage() {
               )}
               {selected.whatsapp_url && <div><dt className="text-neutral-500">Link PO WhatsApp</dt><dd className="mt-1 break-all"><a href={selected.whatsapp_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{selected.whatsapp_url}</a></dd></div>}
               {selected.catalog_url && <div><dt className="text-neutral-500">Link E-Katalog</dt><dd className="mt-1 break-all"><a href={selected.catalog_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">{selected.catalog_url}</a></dd></div>}
-              <div><dt className="text-neutral-500">Waktu pengiriman</dt><dd className="mt-1 font-medium">{formatJakartaDateTime(selected.created_at)}</dd></div>
+              <div><dt className="text-neutral-500">Waktu pengisian</dt><dd className="mt-1 font-medium">{formatJakartaDateTime(selected.created_at)}</dd></div>
             </dl>
             <div className="mt-6 border-t border-neutral-200 pt-4">
               {deleteError && <p role="alert" className="mb-3 text-sm text-rose-700">{deleteError}</p>}
