@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { EVENT_CONFIG } from '@/config/event';
 import { createAdminClient } from '@/lib/supabase/server';
 import { isRateLimited } from '@/lib/utils';
 import { validateVisitorForm } from '@/lib/visitor-forms';
 
 export async function POST(request: NextRequest) {
+  if (!EVENT_CONFIG.registration.isOpen) {
+    return NextResponse.json({ success: false, error: EVENT_CONFIG.registration.closedMessage, code: 'REGISTRATION_CLOSED' }, { status: 410, headers: { 'Cache-Control': 'no-store' } });
+  }
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'visitor-form-client';
   if (isRateLimited('visitor-form:' + ip, 10, 60_000)) {
     return NextResponse.json({ success: false, error: 'Terlalu banyak pengiriman. Tunggu sebentar lalu coba lagi.' }, { status: 429 });

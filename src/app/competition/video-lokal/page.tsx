@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { EVENT_CONFIG } from '@/config/event';
+import RegistrationClosed from '@/components/ui/RegistrationClosed';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeStorageFileName, getSafeStorageContentType } from '@/lib/storage';
 import { generateRegistrationCode } from '@/lib/utils';
@@ -360,6 +361,8 @@ export default function VideoLokalPage() {
       setUploadProgress(null);
     }
   };
+
+  if (!EVENT_CONFIG.registration.isOpen) return <RegistrationClosed />;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">

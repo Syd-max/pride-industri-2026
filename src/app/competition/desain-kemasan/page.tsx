@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeStorageFileName, getSafeStorageContentType } from '@/lib/storage';
 import { generateRegistrationCode } from '@/lib/utils';
+import { EVENT_CONFIG } from '@/config/event';
+import RegistrationClosed from '@/components/ui/RegistrationClosed';
 
 function inferContentType(file: File): string {
   return getSafeStorageContentType(file);
@@ -443,6 +445,8 @@ export default function DesainKemasanPage() {
       setUploadProgress('');
     }
   };
+
+  if (!EVENT_CONFIG.registration.isOpen) return <RegistrationClosed />;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">

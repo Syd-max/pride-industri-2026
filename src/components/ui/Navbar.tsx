@@ -196,7 +196,9 @@ export default function Navbar() {
             />
 
             {/* Registration CTAs become check-in access when attendance opens. */}
-            {checkInAvailable ? (
+            {!EVENT_CONFIG.registration.isOpen ? (
+              <span className={`text-xs font-semibold ${scrolled ? 'text-slate-500' : 'text-white/80'}`}>Pendaftaran Ditutup</span>
+            ) : checkInAvailable ? (
               <Link
                 href="/check-in"
                 className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full transition-all hover:-translate-y-0.5 shadow-sm ${
@@ -232,7 +234,9 @@ export default function Navbar() {
 
           {/* Registration choices stay visible on mobile without opening the drawer. */}
           <div className="lg:hidden ml-auto flex items-center gap-1.5">
-            {checkInAvailable ? (
+            {!EVENT_CONFIG.registration.isOpen ? (
+              <span className={`whitespace-nowrap text-[10px] font-semibold ${scrolled ? 'text-slate-500' : 'text-white/80'}`} title="Pendaftaran Ditutup"><span className="hidden min-[390px]:inline">Pendaftaran </span>Ditutup</span>
+            ) : checkInAvailable ? (
               <Link
                 href="/check-in"
                 aria-label="Scan Barcode Check-In"
@@ -339,7 +343,9 @@ export default function Navbar() {
 
         {/* Bottom Drawer Actions */}
         <div className="space-y-3 pt-4 border-t border-slate-100">
-          {checkInAvailable ? (
+          {!EVENT_CONFIG.registration.isOpen ? (
+            <p className="text-center text-sm font-semibold text-slate-500">Pendaftaran Ditutup</p>
+          ) : checkInAvailable ? (
             <Link
               href="/check-in"
               onClick={() => setMenuOpen(false)}

@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { EVENT_CONFIG } from '@/config/event';
+import RegistrationClosed from '@/components/ui/RegistrationClosed';
 import { consultationTopics, validateVisitorForm, visitorFormTitles, type VisitorFormType } from '@/lib/visitor-forms';
 
 const inputClass = 'mt-2 block min-h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-blue-600 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600';
@@ -48,6 +50,8 @@ export default function VisitorForm({ type }: { type: VisitorFormType }) {
       setBusy(false);
     }
   }
+
+  if (!EVENT_CONFIG.registration.isOpen) return <RegistrationClosed />;
 
   return (
     <div className="min-h-screen bg-[#edf4f8] px-4 py-6 text-slate-900 sm:px-6 sm:py-10">

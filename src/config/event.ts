@@ -10,6 +10,10 @@ export const EVENT_CONFIG = {
   fullName: 'Pagelaran Ragam Inovasi dan Eksistensi',
   organizer: 'PT Rahman Ramadhan Diandra (RRD Organizer)',
   hostPartner: 'Braga City Walk',
+  registration: {
+    isOpen: false,
+    closedMessage: 'Seluruh pendaftaran lomba dan visitor PRIDE Industri 2026 telah ditutup.',
+  },
 
   // [PROVISIONAL] start time - confirm exact WIB start with organizer
   startDate: new Date('2026-11-27T09:00:00+07:00'),

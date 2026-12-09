@@ -1,8 +1,12 @@
 import Link from 'next/link';
+import { EVENT_CONFIG } from '@/config/event';
 import { ChefHatIcon, SewingMachineIcon } from '@/components/ui/CompetitionWelcomeBanner';
 import './visitor-form-links.css';
 
 export default function VisitorFormLinks() {
+  if (!EVENT_CONFIG.registration.isOpen) {
+    return <section id="visitor-forms" className="px-4 py-5 text-center text-sm text-slate-600">Pendaftaran visitor telah ditutup.</section>;
+  }
   return (
     <section id="visitor-forms" aria-label="Form visitor PRIDE Industri 2026" className="visitor-form-links">
       <div className="visitor-form-links-grid">

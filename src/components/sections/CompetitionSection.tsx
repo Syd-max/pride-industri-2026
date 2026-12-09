@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { EVENT_CONFIG } from '@/config/event';
 import './competition-tickets.css';
 
 export default function CompetitionSection() {
@@ -267,12 +268,12 @@ export default function CompetitionSection() {
                 <div ref={peelFlapRef} className="peel-flap" />
               </div>
 
-              <Link
+              {EVENT_CONFIG.registration.isOpen ? <Link
                 href="/competition/video-lokal"
                 className="btn-register-ticket"
               >
                 <span>Daftar Lomba Video</span>
-              </Link>
+              </Link> : <span className="btn-register-ticket pointer-events-none" aria-disabled="true">Pendaftaran Ditutup</span>}
             </div>
 
             <div className="ticket-divider">
@@ -343,12 +344,12 @@ export default function CompetitionSection() {
                 </div>
               </div>
 
-              <Link
+              {EVENT_CONFIG.registration.isOpen ? <Link
                 href="/competition/desain-kemasan"
                 className="btn-register-ticket"
               >
                 <span>Daftar Kreasi Kemasan</span>
-              </Link>
+              </Link> : <span className="btn-register-ticket pointer-events-none" aria-disabled="true">Pendaftaran Ditutup</span>}
             </div>
 
             <div className="ticket-divider">

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { EVENT_CONFIG } from '@/config/event';
 import fs from 'fs';
 import path from 'path';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -25,6 +26,9 @@ import type { ApiResponse, RegistrationSuccessData, PrideRegistration } from '@/
 export async function POST(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<RegistrationSuccessData>>> {
+  if (!EVENT_CONFIG.registration.isOpen) {
+    return NextResponse.json({ success: false, error: EVENT_CONFIG.registration.closedMessage, code: 'REGISTRATION_CLOSED' }, { status: 410, headers: { 'Cache-Control': 'no-store' } });
+  }
   try {
     // 1. Rate Limiting (10 requests per minute per IP)
     const ip = request.headers.get('x-forwarded-for') || 'unknown-client';

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { EVENT_CONFIG } from '@/config/event';
 
 /* ─── PURE SVG ILLUSTRATED VECTOR ORNAMENTS ─────────────────────────────────
    100% coded in SVG vector paths - Zero image slices, zero clipping artifacts.
@@ -59,7 +60,7 @@ export function ChefHatIcon() {
 /* ─── MAIN COMPONENT ──────────────────────────────────────────────────────── */
 
 export default function CompetitionWelcomeBanner() {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState<boolean>(EVENT_CONFIG.registration.isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { EVENT_CONFIG } from '@/config/event';
 
 type FaqCategory = 'all' | 'pendaftaran' | 'karya' | 'video' | 'kehadiran';
 
@@ -35,7 +36,7 @@ export default function FaqSection() {
       a: 'Tidak sama sekali. Pendaftaran Lomba Desain Kemasan maupun Lomba Video 1 Menit (60 Detik) PRIDE Industri 2026 sepenuhnya 100% GRATIS dan tidak dipungut biaya apa pun bagi seluruh peserta.',
       highlight: '100% Bebas Biaya Pendaftaran',
       action: {
-        label: 'Daftar Kompetisi Sekarang',
+        label: EVENT_CONFIG.registration.isOpen ? 'Daftar Kompetisi Sekarang' : 'Informasi Kompetisi',
         href: '/#competitions',
         type: 'link',
       },
